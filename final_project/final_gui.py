@@ -5,9 +5,7 @@ Create a GUI for the user to interact with.
 """
 
 import tkinter as tk
-import requests
 from class_gui import APIInterface
-
 
 gui = tk.Tk()
 
