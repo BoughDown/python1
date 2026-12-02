@@ -1,14 +1,22 @@
 """
 Final Project Class - Tommy Bough
 
-Document that creates a viable class so the project is more portable.
+Document that creates a viable class for the labels, entry boxes, buttons, as well as the API.
 """
 
+# Imports all programs needed to run.
 import tkinter as tk
 import openmeteo_requests
 import pandas as pd
 import requests_cache
 from retry_requests import retry
+
+# Creates lists to put labels into.
+temperature_labels = []
+rainfall_labels = []
+snowfall_labels = []
+wind_speed_labels = []
+wind_direction_labels = []
 
 class APIInterface:
     """
@@ -20,188 +28,100 @@ class APIInterface:
 
     def __init__(self, gui):
 
+        # Creating variables as strings to save user entries.
         self.latitude_value = tk.StringVar()
 
         self.longitude_value = tk.StringVar()
 
+        # Creates all labels and entries needed for weather finder to function.
         self.longitude_label = tk.Label(gui, 
-                           text = "Longitude", 
-                           bg = '#00008b',
-                           fg = '#ffffff',
-                           font = ("Times New Roman", 12, "bold"))
+                                                text = "Longitude", 
+                                                bg = '#00008b',
+                                                fg = '#ffffff',
+                                                font = ("Times New Roman", 12, "bold"))
         self.longitude_label.place(x = 800, y = 200)
 
         self.longitude_entry = tk.Entry(gui,
-                                        textvariable = self.longitude_value)
+                                                textvariable = self.longitude_value)
         self.longitude_entry.place(x = 770, y = 230)
 
-        self.latitude_label = tk.Label(gui, 
-                                text = "Latitude", 
-                                bg = '#00008b',
-                                fg = '#ffffff',
-                                font = ("Times New Roman", 12, "bold"))
+        self.latitude_label = tk.Label(gui,     
+                                                text = "Latitude", 
+                                                bg = '#00008b',
+                                                fg = '#ffffff',
+                                                font = ("Times New Roman", 12, "bold"))
+                                            
         self.latitude_label.place(x = 300, y = 200)
 
         self.latitude_entry = tk.Entry(gui,
-                                       textvariable = self.latitude_value)
+                                                textvariable = self.latitude_value)
         self.latitude_entry.place(x = 270, y = 230)
 
         self.error = tk.Label(gui, 
-                 text = 'Error: Invalid Entry',
-                 bg = '#000000',
-                 fg = '#990000',
-                 font = ('Times New Roman', 15, 'bold'))
+                                    text = 'Error: Invalid Entry',
+                                    bg = '#000000',
+                                    fg = '#990000',
+                                    font = ('Times New Roman', 15, 'bold'))
 
         self.results = tk.Label(gui, 
-                        text = "Weather Results Per Day",
-                        bg = '#00008b',
-                        fg = '#ffffff',
-                        font = ("Times New Roman", 12, "bold"))
+                                        text = "Weather Results Per Day",
+                                        bg = '#00008b',
+                                        fg = '#ffffff',
+                                        font = ("Times New Roman", 12, "bold"))
         self.results.place(x = 500, y = 265)
 
-        self.day_0 = tk.Label(gui, 
+        for i in range(0, 4):
+            self.temperature_i = tk.Label(gui, 
+                                                bg = '#00008b',
+                                                fg = '#ffffff',
+                                                text = "Average Temperature")
+            self.temperature_i.place(x = 300 + (150 * i), y = 330)
+            temperature_labels.append(self.temperature_i)
+
+        for i in range(0, 4):
+            self.rainfall_i = tk.Label(gui, 
+                                    bg = '#00008b',
+                                    fg         = '#ffffff',
+                                    text = "Total Rainfall")
+            self.rainfall_i.place(x = 300 + (150 * i), y = 360)
+            rainfall_labels.append(self.rainfall_i)
+
+        for i in range(0, 4):
+            self.snowfall_i = tk.Label(gui, 
+                                bg = '#00008b',
+                                fg = '#ffffff',
+                                text = "Total Snowfall")
+            self.snowfall_i.place(x = 300 + (150 * i), y = 390)
+            snowfall_labels.append(self.snowfall_i)
+
+        for i in range(0, 4):
+            self.wind_speed_i = tk.Label(gui, 
+                                  bg = '#00008b',
+                                  fg = '#ffffff',
+                                  text = "Average Wind Speed")
+            self.wind_speed_i.place(x = 300 + (150 * i), y = 420)
+            wind_speed_labels.append(self.wind_speed_i)
+
+        for i in range(0, 4):
+            self.wind_direction_i = tk.Label(gui, 
+                                      bg = '#00008b',
+                                      fg = '#ffffff',
+                                      text = "Average Wind Direction")
+            self.wind_direction_i.place(x = 300 + (150 * i), y = 450)
+            wind_direction_labels.append(self.wind_direction_i)
+
+        for i in range(0, 3):
+            self.day_i = tk.Label(gui, 
                                     bg = '#00008b',
                                     fg = '#ffffff',
-                                   text = "72 Hours Ago")
-        self.day_0.place(x = 300, y = 300)
+                                   text = f"{72 - (24 * i)} Hours Ago")
+            self.day_i.place(x = 300 + (150 * i), y = 300)
 
-        self.day_1 = tk.Label(gui, 
-                                    bg = '#00008b',
-                                    fg = '#ffffff',
-                                   text = "48 Hours Ago")
-        self.day_1.place(x = 450, y = 300)
-
-        self.day_2 = tk.Label(gui, 
-                                    bg = '#00008b',
-                                    fg = '#ffffff',
-                                   text = "24 Hours Ago")
-        self.day_2.place(x = 600, y = 300)
-
-        self.day_3 = tk.Label(gui, 
+        self.today = tk.Label(gui, 
                                     bg = '#00008b',
                                     fg = '#ffffff',
                                    text = "Today")
-        self.day_3.place(x = 750, y = 300)
-        
-        self.temperature_0 = tk.Label(gui, 
-                                    bg = '#00008b',
-                                    fg = '#ffffff',
-                                   text = "Average Temperature")
-        self.temperature_0.place(x = 300, y = 330)
-
-        self.temperature_1 = tk.Label(gui, 
-                                    bg = '#00008b',
-                                    fg = '#ffffff',
-                                   text = "Average Temperature")
-        self.temperature_1.place(x = 450, y = 330)
-
-        self.temperature_2 = tk.Label(gui, 
-                                    bg = '#00008b',
-                                    fg = '#ffffff',
-                                   text = "Average Temperature")
-        self.temperature_2.place(x = 600, y = 330)
-
-        self.temperature_3 = tk.Label(gui, 
-                                    bg = '#00008b',
-                                    fg = '#ffffff',
-                                   text = "Average Temperature")
-        self.temperature_3.place(x = 750, y = 330)
-
-        self.rainfall_0 = tk.Label(gui, 
-                                bg = '#00008b',
-                                fg = '#ffffff',
-                                text = "Total Rainfall")
-        self.rainfall_0.place(x = 300, y = 360)
-
-        self.rainfall_1 = tk.Label(gui, 
-                                bg = '#00008b',
-                                fg = '#ffffff',
-                                text = "Total Rainfall")
-        self.rainfall_1.place(x = 450, y = 360)
-
-        self.rainfall_2 = tk.Label(gui, 
-                                bg = '#00008b',
-                                fg = '#ffffff',
-                                text = "Total Rainfall")
-        self.rainfall_2.place(x = 600, y = 360)
-
-        self.rainfall_3 = tk.Label(gui, 
-                                bg = '#00008b',
-                                fg = '#ffffff',
-                                text = "Total Rainfall")
-        self.rainfall_3.place(x = 750, y = 360)
-
-        self.snowfall_0 = tk.Label(gui, 
-                                bg = '#00008b',
-                                fg = '#ffffff',
-                                text = "Total Snowfall")
-        self.snowfall_0.place(x = 300, y = 390)
-
-        self.snowfall_1 = tk.Label(gui, 
-                                bg = "#00008b",
-                                fg = '#ffffff',
-                                text = "Total Snowfall")
-        self.snowfall_1.place(x = 450, y = 390)
-
-        self.snowfall_2 = tk.Label(gui, 
-                                bg = '#00008b',
-                                fg = '#ffffff',
-                                text = "Total Snowfall")
-        self.snowfall_2.place(x = 600, y = 390)
-
-        self.snowfall_3 = tk.Label(gui, 
-                                bg = '#00008b',
-                                fg = '#ffffff',
-                                text = "Total Snowfall")
-        self.snowfall_3.place(x = 750, y = 390)
-
-        self.wind_speed_0 = tk.Label(gui, 
-                                  bg = '#00008b',
-                                  fg = '#ffffff',
-                                  text = "Average Wind Speed")
-        self.wind_speed_0.place(x = 300, y = 420)
-
-        self.wind_speed_1 = tk.Label(gui, 
-                                  bg = '#00008b',
-                                  fg = '#ffffff',
-                                  text = "Average Wind Speed")
-        self.wind_speed_1.place(x = 450, y = 420)
-
-        self.wind_speed_2 = tk.Label(gui, 
-                                  bg = '#00008b',
-                                  fg = '#ffffff',
-                                  text = "Average Wind Speed")
-        self.wind_speed_2.place(x = 600, y = 420)
-
-        self.wind_speed_3 = tk.Label(gui, 
-                                  bg = '#00008b',
-                                  fg = '#ffffff',
-                                  text = "Average Wind Speed")
-        self.wind_speed_3.place(x = 750, y = 420)
-
-        self.wind_direction_0 = tk.Label(gui, 
-                                      bg = '#00008b',
-                                      fg = '#ffffff',
-                                      text = "Average Wind Direction")
-        self.wind_direction_0.place(x = 300, y = 450)
-
-        self.wind_direction_1 = tk.Label(gui, 
-                                      bg = '#00008b',
-                                      fg = '#ffffff',
-                                      text = "Average Wind Direction")
-        self.wind_direction_1.place(x = 450, y = 450)
-
-        self.wind_direction_2 = tk.Label(gui, 
-                                      bg = '#00008b',
-                                      fg = '#ffffff',
-                                      text = "Average Wind Direction")
-        self.wind_direction_2.place(x = 600, y = 450)
-
-        self.wind_direction_3 = tk.Label(gui, 
-                                      bg = '#00008b',
-                                      fg = '#ffffff',
-                                      text = "Average Wind Direction")
-        self.wind_direction_3.place(x = 750, y = 450)
+        self.today.place(x = 750, y = 300)
 
         self.calculate = tk.Button(gui,
                             text = "Calculate", 
@@ -262,38 +182,44 @@ class APIInterface:
                         inclusive = "left"
                     )
                 }
+                # print(daily_temperature_2m_mean)
+                i = 0
+                for temp in daily_temperature_2m_mean.flat:
+                    temperature_labels[i].configure(text = f'{temp} °F')
+                    i += 1
 
-                self.temperature_0.configure(text = f'{daily_temperature_2m_mean[0]} °F')
-                self.rainfall_0.configure(text = f'{daily_rain_sum[0]} in')
-                self.snowfall_0.configure(text = f'{daily_snowfall_sum[0]} in')
-                self.wind_speed_0.configure(text = f'{daily_wind_speed_10m_mean[0]} mph')
-                self.wind_direction_0.configure(text = f'{daily_wind_direction_10m_dominant[0]} °')
+                i = 0
+                for rain in daily_rain_sum.flat:
+                    rainfall_labels[i].configure(text = f'{rain} in')
+                    i += 1
 
-                self.temperature_1.configure(text = f'{daily_temperature_2m_mean[1]} °F')
-                self.rainfall_1.configure(text = f'{daily_rain_sum[1]} in')
-                self.snowfall_1.configure(text = f'{daily_snowfall_sum[1]} in')
-                self.wind_speed_1.configure(text = f'{daily_wind_speed_10m_mean[1]} mph')
-                self.wind_direction_1.configure(text = f'{daily_wind_direction_10m_dominant[1]} °')
+                i = 0
+                for snow in daily_snowfall_sum.flat:
+                    snowfall_labels[i].configure(text = f'{snow} in')
+                    i += 1
 
-                self.temperature_2.configure(text = f'{daily_temperature_2m_mean[2]} °F')
-                self.rainfall_2.configure(text = f'{daily_rain_sum[2]} in')
-                self.snowfall_2.configure(text = f'{daily_snowfall_sum[3]} in')
-                self.wind_speed_2.configure(text = f'{daily_wind_speed_10m_mean[2]} mph')
-                self.wind_direction_2.configure(text = f'{daily_wind_direction_10m_dominant[2]} °')
+                i = 0
+                for wind_speed in daily_wind_speed_10m_mean.flat:
+                    wind_speed_labels[i].configure(text = f'{wind_speed} mph')
+                    i += 1
 
-                self.temperature_3.configure(text = f'{daily_temperature_2m_mean[3]} °F')
-                self.rainfall_3.configure(text = f'{daily_rain_sum[3]} in')
-                self.snowfall_3.configure(text = f'{daily_snowfall_sum[3]} in')
-                self.wind_speed_3.configure(text = f'{daily_wind_speed_10m_mean[3]} mph')
-                self.wind_direction_3.configure(text = f'{daily_wind_direction_10m_dominant[3]} °')
+                i = 0
+                for wind_direction in daily_wind_direction_10m_dominant.flat:
+                    wind_direction_labels[i].configure(text = f'{wind_direction} °S')
+                    i += 1
+
             else:
                 raise ValueError
             
-        except ValueError:
+        except ValueError as e:
             self.error.place(x = 500, y = 180)
+            print(e)
 
-        except TypeError:
+
+        except TypeError as e:
             self.error.place(x = 500, y = 180)
+            print(e)
 
         else:
             self.error.place_forget()
+
