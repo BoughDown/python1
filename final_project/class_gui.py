@@ -10,6 +10,7 @@ import openmeteo_requests
 import pandas as pd
 import requests_cache
 from retry_requests import retry
+from helper_functions import compass
 
 # Creates lists to put labels into.
 temperature_labels = []
@@ -23,7 +24,7 @@ class APIInterface:
     Provides entry boxes and labels that directs the user to input latitudes and longitudes as well as a calculation function to convert latitudes and longitudes into weather results.
     
     Parameters:
-        Gui: Tkinter object
+        GUI: Tkinter object
     """
 
     def __init__(self, gui):
@@ -70,12 +71,14 @@ class APIInterface:
                                         font = ("Times New Roman", 12, "bold"))
         self.results.place(x = 500, y = 265)
 
+        # Creates for loops for each weather category scraped from the web.
         for i in range(0, 4):
             self.temperature_i = tk.Label(gui, 
                                                 bg = '#00008b',
                                                 fg = '#ffffff',
                                                 text = "Average Temperature")
             self.temperature_i.place(x = 300 + (150 * i), y = 330)
+            # Appends each label to a list once created to add the data later on.
             temperature_labels.append(self.temperature_i)
 
         for i in range(0, 4):
@@ -134,12 +137,15 @@ class APIInterface:
         """
         Sends the latitude and longitude into the API and returns back the information found.
         """
+        # Grabs the users values from longitude and latitude entry boxes.
         latitude = self.latitude_value.get()
         longitude = self.longitude_value.get()
 
         try:
+            # Makes latitude and longitude float objects to keep decimals.
             latitude = float(latitude)
             longitude = float(longitude)
+
             if -90 <= latitude and latitude <= 90 and -180 <= longitude and longitude <= 180:
                 cache_session = requests_cache.CachedSession('.cache', expire_after = 3600)
                 retry_session = retry(cache_session, retries = 5, backoff_factor = 0.2)
@@ -182,44 +188,48 @@ class APIInterface:
                         inclusive = "left"
                     )
                 }
-                # print(daily_temperature_2m_mean)
+
+                # Creates for loops for each weather category and grabs each variable from the API.
                 i = 0
                 for temp in daily_temperature_2m_mean.flat:
-                    temperature_labels[i].configure(text = f'{temp} °F')
+                    # Inserts the given data into the index of the corresponding labels list.
+                    temperature_labels[i].configure(text = f'{int(temp)} °F')
                     i += 1
 
                 i = 0
                 for rain in daily_rain_sum.flat:
-                    rainfall_labels[i].configure(text = f'{rain} in')
+                    rainfall_labels[i].configure(text = f'{int(rain)} in')
                     i += 1
 
                 i = 0
                 for snow in daily_snowfall_sum.flat:
-                    snowfall_labels[i].configure(text = f'{snow} in')
+                    snowfall_labels[i].configure(text = f'{int(snow)} in')
                     i += 1
 
                 i = 0
                 for wind_speed in daily_wind_speed_10m_mean.flat:
-                    wind_speed_labels[i].configure(text = f'{wind_speed} mph')
+                    wind_speed_labels[i].configure(text = f'{int(wind_speed)} mph')
                     i += 1
 
                 i = 0
                 for wind_direction in daily_wind_direction_10m_dominant.flat:
-                    wind_direction_labels[i].configure(text = f'{wind_direction} °S')
+                    wind_direction_labels[i].configure(text = f'{compass(wind_direction)}')
                     i += 1
 
             else:
                 raise ValueError
-            
+
+        # Raises an error when longitude or latitude is not in the correct range.
         except ValueError as e:
             self.error.place(x = 500, y = 180)
             print(e)
 
-
+        # Raises an error when longitude or latitude is not a numeric value.
         except TypeError as e:
             self.error.place(x = 500, y = 180)
             print(e)
 
+        # Removes error when values are fixed.
         else:
             self.error.place_forget()
 
