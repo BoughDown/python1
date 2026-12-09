@@ -216,7 +216,7 @@ class APIInterface:
                     wind_direction_labels[i].configure(text = f'{compass(wind_direction)}')
                     i += 1
 
-                with open("final.txt", "a") as stream:
+                with open("final.log", "a") as stream:
                     stream.write(f"{latitude} Latitude, {longitude} Longitude\n")
                     for i in range(4):
                         stream.write(

@@ -1,7 +1,7 @@
 """
 Final Project GUI - Tommy Bough
 
-Create a GUI for the user to interact with.
+Create a GUI for the user to find weather for an entered latitude and longitude for.
 """
 
 # Imports tkinter into VS code as well as API class.
