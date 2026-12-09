@@ -216,6 +216,18 @@ class APIInterface:
                     wind_direction_labels[i].configure(text = f'{compass(wind_direction)}')
                     i += 1
 
+                with open("final.txt", "a") as stream:
+                    stream.write(f"{latitude} Latitude, {longitude} Longitude\n")
+                    for i in range(4):
+                        stream.write(
+                            f"{temperature_labels[i].cget('text')}, "
+                            f"{rainfall_labels[i].cget('text')} rain, "
+                            f"{snowfall_labels[i].cget('text')} snow, "
+                            f"{wind_speed_labels[i].cget('text')}, "
+                            f"{wind_direction_labels[i].cget('text')}\n"
+                        )
+                    stream.write("\n")
+
             else:
                 raise ValueError
 
